@@ -45,21 +45,23 @@ void trace_open(int fd, const char *path, int oflag, mode_t mode, bool is_open64
 		unsetenv("V4L2_TRACER_PAUSE_TRACE");
 	}
 
-	struct media_device_info info = {};
-	ioctl(media_fd, MEDIA_IOC_DEVICE_INFO, &info);
+	if (media_fd >= 0) {
+		struct media_device_info info = {};
+		ioctl(media_fd, MEDIA_IOC_DEVICE_INFO, &info);
 
-	json_object_object_add(open_obj, "driver", json_object_new_string(info.driver));
-	json_object_object_add(open_obj, "bus_info", json_object_new_string(info.bus_info));
+		json_object_object_add(open_obj, "driver", json_object_new_string(info.driver));
+		json_object_object_add(open_obj, "bus_info", json_object_new_string(info.bus_info));
 
-	if (is_video) {
-		std::list<std::string> linked_entities = get_linked_entities(media_fd, path_str);
-		json_object *linked_entities_obj = json_object_new_array();
-		for (auto &name : linked_entities)
-			json_object_array_add(linked_entities_obj, json_object_new_string(name.c_str()));
-		json_object_object_add(open_obj, "linked_entities", linked_entities_obj);
-		setenv("V4L2_TRACER_PAUSE_TRACE", "true", 0);
-		close(media_fd);
-		unsetenv("V4L2_TRACER_PAUSE_TRACE");
+		if (is_video) {
+			std::list<std::string> linked_entities = get_linked_entities(media_fd, path_str);
+			json_object *linked_entities_obj = json_object_new_array();
+			for (auto &name : linked_entities)
+				json_object_array_add(linked_entities_obj, json_object_new_string(name.c_str()));
+			json_object_object_add(open_obj, "linked_entities", linked_entities_obj);
+			setenv("V4L2_TRACER_PAUSE_TRACE", "true", 0);
+			close(media_fd);
+			unsetenv("V4L2_TRACER_PAUSE_TRACE");
+		}
 	}
 
 	write_json_object_to_json_file(open_obj);
