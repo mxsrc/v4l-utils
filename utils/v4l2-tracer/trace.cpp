@@ -41,7 +41,7 @@ void trace_open(int fd, const char *path, int oflag, mode_t mode, bool is_open64
 		std::string path_media = get_path_media(reinterpret_cast<const char *>(cap.driver));
 
 		setenv("V4L2_TRACER_PAUSE_TRACE", "true", 0);
-		media_fd = open(path_media.c_str(), O_RDONLY);
+		media_fd = !path_media.empty() ? open(path_media.c_str(), O_RDONLY) : -1;
 		unsetenv("V4L2_TRACER_PAUSE_TRACE");
 	}
 
